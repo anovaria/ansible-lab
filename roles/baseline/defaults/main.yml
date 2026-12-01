@@ -1,0 +1,8 @@
+---
+# defaults file for roles/baseline
+#
+baseline_timezone: Europe/Rome
+baseline_packages_common:
+  - curl
+baseline_packages_debian:
+  - htop

@@ -1,5 +1,5 @@
 Macchina: {{ inventory_hostname }}
 Sistema: {{ ansible_distribution }} {{ ansible_distribution_version }}
-IP: {{ ansible_default_ipv4.address | default(ansible_host) }}
+IP: {{ ansible_host }}
 Gestita con Ansible da {{ gestore }}.
 Si prega di non modificare questo file a mano.

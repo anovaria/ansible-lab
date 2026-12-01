@@ -1,0 +1,22 @@
+---
+# tasks file for roles/baseline
+- name: Pacchetti comuni
+  ansible.builtin.package:
+    name: "{{ baseline_packages_common }}"
+    state: present
+
+- name: Pacchetti solo per Debian/Ubuntu
+  ansible.builtin.package:
+    name: "{{ baseline_packages_debian }}"
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Nome host risolvibile in locale
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1\s'
+    line: "127.0.1.1 {{ ansible_hostname }}"
+
+- name: Fuso orario
+  community.general.timezone:
+    name: "{{ baseline_timezone }}"
