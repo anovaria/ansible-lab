@@ -1,0 +1,5 @@
+*.retry
+*.save
+.vault_pass
+vault_pass.txt
+inventory.ini
