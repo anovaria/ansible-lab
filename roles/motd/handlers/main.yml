@@ -1,0 +1,4 @@
+---
+# handlers file for roles/motd
+- name: Registra aggiornamento
+  ansible.builtin.command: logger -t ansible-motd "motd aggiornato"

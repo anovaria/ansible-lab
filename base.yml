@@ -1,0 +1,27 @@
+---
+- name: Configurazione base lab Linux
+  hosts: linux
+  become: true
+  vars:
+    chrony_service: "{{ 'chrony' if ansible_os_family == 'Debian' else 'chronyd' }}"
+  tasks:
+    - name: Installa chrony
+      ansible.builtin.package:
+        name: chrony
+        state: present
+
+    - name: Avvia e abilita chrony
+      ansible.builtin.service:
+        name: "{{ chrony_service }}"
+        state: started
+        enabled: true
+
+    - name: Imposta il fuso orario
+      community.general.timezone:
+        name: Europe/Rome
+
+    - name: Verifica che sssd sia attivo
+      ansible.builtin.service:
+        name: sssd
+        state: started
+        enabled: true

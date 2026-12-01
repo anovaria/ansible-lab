@@ -1,0 +1,5 @@
+- name: Configurazione base
+  hosts: linux
+  become: true
+  roles:
+    - motd

@@ -1,0 +1,48 @@
+---
+- name: Sorgenti NTP del lab (DC2, DC1, pool come riserva)
+  hosts: linux
+  become: true
+  vars:
+    chrony_service: "{{ 'chrony' if ansible_os_family == 'Debian' else 'chronyd' }}"
+    chrony_main_conf: "{{ '/etc/chrony/chrony.conf' if ansible_os_family == 'Debian' else '/etc/chrony.conf' }}"
+    chrony_lab_conf: "{{ '/etc/chrony/conf.d/lab.conf' if ansible_os_family == 'Debian' else '/etc/chrony.d/lab.conf' }}"
+
+  tasks:
+    - name: Directory per la configurazione aggiuntiva
+      ansible.builtin.file:
+        path: "{{ chrony_lab_conf | dirname }}"
+        state: directory
+        mode: "0755"
+
+    - name: Sorgenti NTP del lab
+      ansible.builtin.copy:
+        dest: "{{ chrony_lab_conf }}"
+        content: |
+          server 192.168.152.102 iburst
+          server 192.168.152.7 iburst
+          pool 2.it.pool.ntp.org iburst
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Riavvia chrony
+
+    - name: Assicura che la directory sia inclusa (solo Oracle Linux)
+      ansible.builtin.lineinfile:
+        path: "{{ chrony_main_conf }}"
+        line: "include /etc/chrony.d/*.conf"
+        state: present
+      when: ansible_os_family == 'RedHat'
+      notify: Riavvia chrony
+
+    - name: Servizio chrony attivo e abilitato
+      ansible.builtin.service:
+        name: "{{ chrony_service }}"
+        state: started
+        enabled: true
+      ignore_errors: "{{ ansible_check_mode }}"
+
+  handlers:
+    - name: Riavvia chrony
+      ansible.builtin.service:
+        name: "{{ chrony_service }}"
+        state: restarted

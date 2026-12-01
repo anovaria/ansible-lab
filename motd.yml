@@ -1,0 +1,18 @@
+- name: Messaggio di benvenuto
+  hosts: linux
+  become: true
+  vars:
+    gestore: "Alex"
+  tasks:
+    - name: Scrivi /etc/motd dal template
+      ansible.builtin.template:
+        src: motd.j2
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Registra aggiornamento
+
+  handlers:
+    - name: Registra aggiornamento
+      ansible.builtin.command: logger -t ansible-motd "motd aggiornato"

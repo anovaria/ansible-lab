@@ -1,0 +1,18 @@
+- name: Messaggio di benvenuto
+  hosts: linux
+  become: true
+  vars:
+    gestore: "Alex"
+  tasks:
+    - name: Scrivi /etc/motd
+      ansible.builtin.copy:
+        dest: /etc/motd
+        content: |
+          Macchina: {{ inventory_hostname }}
+          Sistema: {{ ansible_distribution }} {{ ansible_distribution_version }}
+          IP: {{ ansible_default_ipv4.address | default(ansible_host) }
+          Gestita con Ansible da {{ gestore }}.
+          Non modificare questo file a mano.
+        owner: root
+        group: root
+        mode: "0644"

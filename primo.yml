@@ -1,0 +1,10 @@
+- name: Installa strumenti di base
+  hosts: linux
+  become: true
+  tasks:
+    - name: Installa htop e curl
+      ansible.builtin.package:
+        name:
+          - curl
+        state: present
+

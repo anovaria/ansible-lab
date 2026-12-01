@@ -1,0 +1,44 @@
+---
+- name: Aggiornamenti di sistema (apt e dnf)
+  hosts: linux
+  become: true
+  # un host alla volta: se qualcosa si rompe, non lo rompi su tutti insieme
+  serial: 1
+
+  tasks:
+    - name: Aggiorna cache e pacchetti (Ubuntu)
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+        upgrade: dist
+        autoremove: true
+      when: ansible_os_family == 'Debian'
+      register: esito_apt
+
+    - name: Aggiorna tutti i pacchetti (Oracle Linux)
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+        update_cache: true
+      when: ansible_os_family == 'RedHat'
+      register: esito_dnf
+
+    - name: Controlla se serve il riavvio (Ubuntu)
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_deb
+      when: ansible_os_family == 'Debian'
+
+    - name: Controlla se serve il riavvio (Oracle Linux)
+      ansible.builtin.command: needs-restarting -r
+      register: reboot_rh
+      changed_when: false
+      failed_when: reboot_rh.rc not in [0, 1]
+      when: ansible_os_family == 'RedHat'
+
+    - name: Segnala se serve il riavvio
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: RIAVVIO NECESSARIO"
+      when: >
+        (reboot_deb.stat.exists | default(false)) or
+        (reboot_rh.rc | default(0)) == 1
